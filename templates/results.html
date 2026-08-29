@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Meeting Summary — AI Meeting Notes Generator{% endblock %}
+{% block body_class %}page-results{% endblock %}
+
+{% block content %}
+<div class="results-layout">
+  <nav class="results-col results-col-left" aria-label="Table of contents">
+    <h2 class="col-heading">Contents</h2>
+    <ul class="contents-list list-unstyled">
+      <li><a href="#section-overview" class="contents-link active">Overview</a></li>
+      <li><a href="#section-discussion" class="contents-link">Discussion Points</a></li>
+      <li><a href="#section-decisions" class="contents-link">Key Decisions</a></li>
+      <li><a href="#section-actions" class="contents-link">Action Items</a></li>
+      <li><a href="#section-conclusion" class="contents-link">Final Conclusion</a></li>
+      {% if transcript_preview %}
+      <li><a href="#section-transcript" class="contents-link">Transcript</a></li>
+      {% endif %}
+    </ul>
+    <hr class="contents-divider">
+    <h3 class="col-subheading">Export</h3>
+    <ul class="export-links list-unstyled">
+      <li><button type="button" class="contents-link btn-link-style" id="copy-full-summary">Copy</button></li>
+      <li><button type="button" class="contents-link btn-link-style" id="share-summary">Share</button></li>
+    </ul>
+  </nav>
+
+  <article class="results-col results-col-center">
+    <header class="summary-page-header">
+      <h1 class="summary-page-title">{{ summary.get('meeting_title', 'Meeting Summary') }}</h1>
+      {% set tags = summary.get('topic_tags', []) %}
+      {% if tags %}
+      <div class="topic-tags" aria-label="Topic tags">
+        {% for tag in tags %}
+        <span class="topic-tag">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if generated_at %}
+      <p class="summary-meta"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i> Generated {{ generated_at }}</p>
+      {% endif %}
+    </header>
+
+    <section id="section-overview" class="summary-block" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Overview</h2>
+        <button type="button" class="btn-copy-section" data-copy-target="overview-text" aria-label="Copy overview">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+        </button>
+      </div>
+      <p id="overview-text" class="summary-text">{{ summary.overview }}</p>
+    </section>
+
+    <section id="section-discussion" class="summary-block" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Discussion Points</h2>
+        <button type="button" class="btn-copy-section" data-copy-target="discussion-list" aria-label="Copy discussion points">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+        </button>
+      </div>
+      <ul id="discussion-list" class="summary-bullets">
+        {% for point in summary.discussion_points %}
+        <li>{{ point }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section id="section-decisions" class="summary-block summary-block-highlight" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Key Decisions</h2>
+        <button type="button" class="btn-copy-section" data-copy-target="decisions-list" aria-label="Copy decisions">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+        </button>
+      </div>
+      <ol id="decisions-list" class="summary-numbered">
+        {% for decision in summary.decisions %}
+        <li>{{ decision }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section id="section-actions" class="summary-block" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Action Items</h2>
+        <button type="button" class="btn-copy-section" data-copy-target="actions-list" aria-label="Copy action items">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+        </button>
+      </div>
+      <ul id="actions-list" class="action-checklist">
+        {% for action in summary.action_items %}
+        <li>
+          <span class="action-check" aria-hidden="true"><i class="fa-regular fa-square"></i></span>
+          <span>{{ action }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section id="section-conclusion" class="summary-block" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Final Conclusion</h2>
+        <button type="button" class="btn-copy-section" data-copy-target="conclusion-text" aria-label="Copy conclusion">
+          <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+        </button>
+      </div>
+      <p id="conclusion-text" class="summary-text">{{ summary.final_conclusion }}</p>
+    </section>
+
+    {% if transcript_preview %}
+    <section id="section-transcript" class="summary-block" tabindex="-1">
+      <div class="summary-block-head">
+        <h2 class="summary-block-title">Transcript Preview</h2>
+      </div>
+      <pre class="transcript-preview" id="transcript-preview-text">{{ transcript_preview }}</pre>
+    </section>
+    {% endif %}
+  </article>
+
+  <aside class="results-col results-col-right" aria-label="Actions">
+    <div class="download-card">
+      <a href="{{ url_for('api_export', export_type='pdf') }}" class="btn btn-download-primary w-100" id="download-pdf">
+        <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i> Download as PDF
+      </a>
+      <a href="{{ url_for('api_export', export_type='txt') }}" class="btn btn-download-outline w-100 mt-2" id="download-txt">
+        <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i> Download as TXT
+      </a>
+      <form action="{{ url_for('new_summary') }}" method="post" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-new-summary w-100">
+          <i class="fa-solid fa-plus me-1" aria-hidden="true"></i> New Summary
+        </button>
+      </form>
+    </div>
+
+    <div class="feedback-card mt-4" id="feedback-card">
+      <p class="feedback-question mb-2">Was this summary helpful?</p>
+      <p class="feedback-links mb-2" id="feedback-buttons">
+        <button type="button" class="btn-link-style feedback-yes" data-helpful="yes">Yes</button>
+        <span class="text-muted" aria-hidden="true"> / </span>
+        <button type="button" class="btn-link-style feedback-no" data-helpful="no">No</button>
+      </p>
+      <button type="button" class="btn-link-style feedback-survey small p-0" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+        Feedback survey
+      </button>
+      <p id="feedback-thanks" class="small text-success mt-2 d-none" role="status">Thank you for your feedback!</p>
+    </div>
+  </aside>
+</div>
+
+<!-- Feedback survey modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="feedbackModalLabel">Feedback survey</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">Help us improve AI Meeting Notes Generator.</p>
+        <fieldset>
+          <legend class="form-label">Was this summary helpful?</legend>
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="surveyHelpful" id="surveyYes" value="yes" checked>
+              <label class="form-check-label" for="surveyYes">Yes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="surveyHelpful" id="surveyNo" value="no">
+              <label class="form-check-label" for="surveyNo">No</label>
+            </div>
+          </div>
+        </fieldset>
+        <label for="surveyComment" class="form-label">Comments (optional)</label>
+        <textarea id="surveyComment" class="form-control" rows="4" maxlength="2000" placeholder="What worked well or what should we improve?"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="survey-submit-btn">Submit feedback</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

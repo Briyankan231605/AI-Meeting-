@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Privacy — AI Meeting Notes Generator{% endblock %}
+{% block body_class %}page-static{% endblock %}
+
+{% block content %}
+<div class="container-page static-page">
+  <article class="static-card">
+    <h1>Privacy Policy</h1>
+    <p class="lead">Your meeting data stays private and temporary.</p>
+    <ul>
+      <li><strong>No database:</strong> Summaries are stored only in your browser session.</li>
+      <li><strong>Temporary files:</strong> Uploaded audio is deleted automatically after 60 minutes.</li>
+      <li><strong>Gemini processing:</strong> Audio and transcripts are sent to Google Gemini using your server-side API key.</li>
+      <li><strong>API key security:</strong> Your <code>GEMINI_API_KEY</code> lives in <code>.env</code> on the server and is never exposed to the browser.</li>
+      <li><strong>Exports:</strong> PDF/TXT files in <code>exports/</code> are removed with the same retention policy.</li>
+    </ul>
+    <a href="{{ url_for('index') }}" class="btn btn-submit">Back to Home</a>
+  </article>
+</div>
+{% endblock %}

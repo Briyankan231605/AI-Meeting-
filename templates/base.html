@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Meeting Notes Generator — powered by Google Gemini">
+  <title>{% block title %}AI Meeting Notes Generator{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a href="#main-content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a class="site-logo" href="{{ url_for('index') }}">
+        <span class="logo-icon" aria-hidden="true"><i class="fa-solid fa-cloud"></i></span>
+        <span class="logo-text">AI Meeting Notes</span>
+      </a>
+      <nav class="header-nav d-none d-md-flex" aria-label="Site sections">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('privacy_page') }}">Privacy</a>
+        <a href="{{ url_for('contact_page') }}">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span id="api-status-badge" class="api-badge d-none d-lg-inline" role="status" aria-live="polite">
+          <i class="fa-solid fa-circle-notch fa-spin d-none" id="status-spinner" aria-hidden="true"></i>
+          <span id="api-status-text"></span>
+        </span>
+        <button type="button" class="btn btn-theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fa-solid fa-moon" id="theme-icon" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-user-menu dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="user-menu-btn">
+            User menu
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="user-menu-btn">
+            <li><a class="dropdown-item" href="{{ url_for('index') }}">Home</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('privacy_page') }}">Privacy</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('contact_page') }}">Contact</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><span class="dropdown-item-text small text-muted" id="api-status-menu">Checking API…</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container-page" role="alert">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main-content" role="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('privacy_page') }}">Privacy</a>
+        <a href="{{ url_for('contact_page') }}">Contact</a>
+      </nav>
+      <p class="footer-privacy mb-1">
+        <strong>Privacy notice:</strong> Your files are deleted after processing.
+      </p>
+      <p class="footer-copy mb-0">&copy; {{ current_year }} AI Meeting Notes Generator</p>
+      <span class="footer-ai-icon" aria-hidden="true" title="Powered by Gemini"><i class="fa-solid fa-sparkles"></i></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
